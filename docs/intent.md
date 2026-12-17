@@ -11,19 +11,21 @@ Accountable is a business management system: a sales CRM that will grow into a f
 ### Five sections
 
 
-- **Dashboard**, the landing page: how sales are going at a glance. Deals won and revenue won month by month over the last 12 months, the open pipeline and its expected revenue (each deal's value times its probability of close), a sales funnel showing how much value reaches each stage, recent activity, and the follow-ups that are coming up or overdue. It should be visually stunning, with at least a line chart, a bar chart and a visual of the pipeline. Which figures each one shows, and how, is the designer's call.
+- **Dashboard**, the landing page: how sales are going at a glance. Deals won and revenue won month by month over the last 12 months, the open pipeline and its expected revenue (each deal's value times its probability of close), a sales funnel showing how much value reaches each stage and what share goes on to the next, recent activity, the follow-ups that are coming up or overdue, and the open deals that need attention (late, or closing soon). It should be visually stunning, with at least a line chart, a bar chart and a visual of the pipeline. Which figures each one shows, and how, is the designer's call.
 - **Organizations**: the companies we do business with. Open one to see its contacts, its deals and a timeline of the activities across them, newest first.
 - **Contacts**: the people we deal with, including leads and customers, with a filter by status. Open one to see their organization and a timeline of everything that has happened with them.
 - **Deals**: the potential sales, with each one's stage, value and close date. Open one to see its details and its timeline. A deal still open after its expected close date stands out, in the table and on its pipeline card.
-- **Pipeline**: the deals as cards on a board, one column per stage. Drag a card to another column to change the deal's stage, or within a column to change its place; a card can be dropped anywhere in a column, and it stays where it was dropped. A new deal can be added straight into a column, at that stage. The board shows the total value and expected revenue of the deals still open, each column shows its own, and the figures change as soon as a card moves.
+- **Pipeline**: the deals as cards on a board, one column per stage. Drag a card to another column to change the deal's stage, or within a column to change its place; a card can be dropped anywhere in a column, and it stays where it was dropped. A new deal can be added straight into a column, at that stage. A search box and a few filters (late deals, deals closing this month, deals with a follow-up) narrow what the board shows, without changing its totals. The board shows the total value and expected revenue of the deals still open, each column shows its own, and the figures change as soon as a card moves.
+
+Every page has a search bar at the top that finds organizations, contacts and deals by name, and a New button to add one. The sidebar shows how many records each section holds and how many follow-ups are overdue.
 
 Every table has a search box, columns you can sort by clicking their headings, a way to add a new record, and edit and delete on each row. That's how we add a new deal, a new lead or a new customer. Deleting asks first, and says what will happen to the records linked to the one being deleted:
 
 - An organization that still has contacts or deals can't be deleted; the message says which ones to remove first.
-- A contact that still has deals can't be deleted. Deleting any other contact also deletes its activities.
+- A contact that still has deals can't be deleted, or moved to another organization. Deleting any other contact also deletes its activities.
 - Deleting a deal also deletes its activities. The confirmation says how many.
 
-From any contact or deal you can log an activity (a note, call or email) and give it a follow-up date. A follow-up shows on the dashboard as a task until it's marked done; once done it leaves the task list but stays in the timeline and recent activity. Activities can be edited and deleted too. When a deal moves to another stage, including Won or Lost, an entry such as "Moved from Proposal to Negotiation" appears in its timeline and in the dashboard's recent activity by itself. When a deal moves to Won, its main contact becomes a customer if they aren't one already, and that change appears in the contact's timeline too. Moving the deal out of Won doesn't change the contact back.
+From any contact or deal you can log an activity (a note, call or email) and give it a follow-up date. A follow-up shows on the dashboard as a task until it's marked done; once done it leaves the task list but stays in the timeline and recent activity. Activities can be edited and deleted too. When a deal moves to another stage, including Won or Lost, an entry such as "Moved from Proposal to Negotiation" appears in its timeline and in the dashboard's recent activity by itself. When a deal moves to Won, its close date becomes today, and its main contact becomes a customer if they aren't one already, and that change appears in the contact's timeline too. Moving the deal out of Won doesn't change the contact or the date back.
 
 ### Four kinds of record
 
@@ -34,7 +36,7 @@ From any contact or deal you can log an activity (a note, call or email) and giv
 
 ### Sample data
 
-Accountable comes with realistic sample data, so every screen looks alive the first time it starts: organizations across several industries, contacts at every status, deals at every stage (including deals won and lost over the past months, deals expected to close in the months ahead and a few running late), and activities with some follow-ups due soon and some overdue.
+Accountable comes with realistic sample data, so every screen looks alive the first time it starts: organizations across several industries, contacts at every status, deals at every stage (including deals won over the past two years and lost over the past year, deals expected to close in the months ahead and a few running late), and activities with some follow-ups due soon and some overdue.
 
 ### Look and feel
 
@@ -57,10 +59,10 @@ The look follows Accountable's brand guidelines, which take priority over any ge
 ## Success criteria
 
 1. Someone non-technical can start Accountable with the one documented command, open it in a browser and land on the dashboard, with sample data on every screen.
-2. Organizations, contacts (leads, qualified contacts and customers) and deals can each be added, found by searching, sorted, edited and deleted from their tables, and every change is still there after a refresh and after a restart. Deleting asks first. The reset command brings back the sample data.
+2. Organizations, contacts (leads, qualified contacts and customers) and deals can each be added, found by searching, sorted, edited and deleted from their tables, and every change is still there after a refresh and after a restart. Deleting asks first. The search bar at the top finds any of them by name. The reset command brings back the sample data.
 3. Contacts can be filtered by status, and each record's page shows the records it's linked to. An organization with contacts or deals, or a contact with deals, can't be deleted, and the message says why.
 4. Dragging a deal to another column on the pipeline changes its stage and its probability of close, and the deals list shows both. A card dropped anywhere in a column, including higher or lower in its own column, stays there after a refresh. The board's and the columns' totals and expected revenue change as soon as the card moves. A deal added in a column starts at that stage, and late deals stand out.
-5. An activity or follow-up logged on a contact or deal appears in its timeline, newest first, and so does an entry for each change of stage. An organization's page shows the timeline of the activities recorded against it. When a contact moves to another organization, their earlier activities stay with the old organization, new ones are recorded against the new one, and the contact's own timeline shows all of them. A deal moved to Won turns its contact into a customer. Follow-ups show on the dashboard as upcoming or overdue until they're marked done.
+5. An activity or follow-up logged on a contact or deal appears in its timeline, newest first, and so does an entry for each change of stage. An organization's page shows the timeline of the activities recorded against it. When a contact without deals moves to another organization, their earlier activities stay with the old organization, new ones are recorded against the new one, and the contact's own timeline shows all of them. A deal moved to Won turns its contact into a customer. Follow-ups show on the dashboard as upcoming or overdue until they're marked done.
 6. The dashboard's figures match the data, and they reflect a deal marked won or a new follow-up.
 7. Every screen is sharp, modern and professional, and follows the brand. The dashboard is visually stunning, with a line chart, a bar chart and a visual of the pipeline.
 8. Before it's called done, someone has used it end to end in a real browser, the way a salesperson would: every section and every action above, each screen checked by eye, with no errors in the browser's console. Passing tests is necessary, but it isn't enough.

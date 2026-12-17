@@ -15,7 +15,7 @@ Numbers are for reference in tests and in the build plan. "Must" means required 
 - G3. Works in current Chrome, Safari, Firefox and Edge on a laptop or desktop. Stays smooth with about 1,000 rows per table.
 - G4. Light mode only. No sign-in. South African Rand (ZAR) only.
 - G5. A new database is filled with the sample data (see Sample data). The tests use their own database file.
-- G6. Dates have no time zone. "Today" is the local date of the computer running the backend. This will need revisiting when several users arrive.
+- G6. Dates have no time zone. "Today" is the local date of the computer running the backend. The setting `ACCOUNTABLE_TODAY` (a date) fixes it, so tests and the sample data give the same result every day. This will need revisiting when several users arrive.
 - G7. Money is shown as Rand with two decimals, such as R12.50 and R48,000.00, in tables, forms, detail pages and dashboard tiles. Pipeline cards and chart labels use a short form without the symbol, such as 48K, because the Rand is the only currency. Axis titles say Rands.
 - G8. A search bar sits at the top of every page. It searches organizations, contacts and deals by name as you type, shows up to 5 results of each kind in groups, and opens a result's page on Enter or click. Ctrl K (Cmd K on a Mac) focuses it.
 - G9. A "New" button at the top of every page offers New organization, New contact and New deal, each opening its form.
@@ -89,7 +89,8 @@ frontend/ (React, Vite, TypeScript)  --JSON over HTTP-->  backend/ (FastAPI)  --
 
 - In development Vite serves the frontend and proxies `/api` to the backend. `npm run dev` starts both.
 - The backend owns every rule in R1 to R12 and the dashboard figures. The frontend shows what the API returns and never recomputes the dashboard.
-- The database path comes from `ACCOUNTABLE_DB`, defaulting to `data/accountable.db`. The tests set it to their own file.
+- The database path comes from `ACCOUNTABLE_DB`, defaulting to `data/accountable.db`. The tests set it to their own file, and set `ACCOUNTABLE_TODAY` to a fixed date.
+- All code that needs today's date gets it from one module, `backend/app/clock.py`.
 
 ### Libraries
 
@@ -142,7 +143,7 @@ All under `/api`, JSON. Errors use FastAPI's standard body, with 409 for a block
 | `GET /deals`, `POST /deals` | List (with organization and contact names), create |
 | `GET/PUT/DELETE /deals/{id}` | One deal. Delete follows R4 |
 | `GET /deals/{id}/timeline` | Its activities, newest first |
-| `POST /deals/{id}/move` | Body `{stage, index}`. Applies R7, R9, R10 and the reordering |
+| `POST /deals/{id}/move` | Body `{stage, index}`. `index` is the card's place in the target column after the card has been taken out of its old place, counting from 0. Applies R7, R9, R10 and the reordering |
 | `GET /pipeline` | Deals grouped by stage, in position order, with column and board totals. Each card has the contact's name, the earliest undone follow-up date and `is_late`. The response includes today's date |
 | `GET /search?q=` | Up to 5 organizations, contacts and deals matching the text, for the search bar |
 | `GET /counts` | Records per section, open deals and overdue follow-ups, for the sidebar |
@@ -163,7 +164,8 @@ Short modules, one per concern:
 - `backend/app/main.py`: the FastAPI app and router registration
 - `backend/app/db.py`: engine, table definitions, foreign keys pragma
 - `backend/app/schemas.py`: Pydantic models
-- `backend/app/routes/`: `organizations.py`, `contacts.py`, `deals.py`, `activities.py`, `pipeline.py`, `dashboard.py`
+- `backend/app/routes/`: `organizations.py`, `contacts.py`, `deals.py`, `activities.py`, `pipeline.py`, `dashboard.py`, `search.py`, `counts.py`
+- `backend/app/clock.py`: today's date, from `ACCOUNTABLE_TODAY` when set
 - `backend/app/rules.py`: stage probabilities, the late test, delete checks, the Won promotion
 - `backend/app/seed.py`: sample data. `npm run seed` runs it, and it also runs when the database file is new
 
