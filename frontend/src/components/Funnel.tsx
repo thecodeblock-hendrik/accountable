@@ -1,4 +1,4 @@
-import { overallPercentage, stepPercentages } from "@/lib/funnel"
+import { stepPercentages } from "@/lib/funnel"
 import { formatShort } from "@/lib/money"
 import { STAGE_COLOR, STAGE_LABEL, type Stage } from "@/theme/stages"
 
@@ -6,7 +6,7 @@ type Step = { stage: Stage; count: number; value_cents: number }
 
 const W = 430
 const LEFT = 118
-const ROW = 50
+const ROW = 66
 const GAP = 3
 const MIN = 56
 const LIGHT_TEXT: Stage[] = ["qualified", "lost"]
@@ -20,9 +20,6 @@ export function Funnel({ steps }: { steps: Step[] }) {
 
   return (
     <div>
-      <p className="mb-2 text-xs text-muted">
-        <b className="font-mono text-midnight">{overallPercentage(steps)}%</b> of New value reaches Won
-      </p>
       <svg role="img" aria-label="Sales funnel" viewBox={`0 0 ${W} ${steps.length * ROW}`} className="w-full">
         {steps.map((s, i) => {
           const top = widths[i]
@@ -33,14 +30,14 @@ export function Funnel({ steps }: { steps: Step[] }) {
           const path = `M${cx - top / 2},${y} L${cx + top / 2},${y} L${cx + bottom / 2},${y + h} L${cx - bottom / 2},${y + h} Z`
           return (
             <g key={s.stage}>
-              <text x={0} y={y + 20} className="fill-midnight text-[13px] font-semibold">{STAGE_LABEL[s.stage]}</text>
-              <text x={0} y={y + 36} className="fill-muted text-[11px]">{s.count} {s.count === 1 ? "deal" : "deals"}</text>
+              <text x={0} y={y + 26} className="fill-midnight text-[15px] font-semibold">{STAGE_LABEL[s.stage]}</text>
+              <text x={0} y={y + 44} className="fill-muted text-[12px]">{s.count} {s.count === 1 ? "deal" : "deals"}</text>
               <path d={path} fill={STAGE_COLOR[s.stage]} stroke={STAGE_COLOR[s.stage]} strokeWidth={4} strokeLinejoin="round" />
               <text
                 x={cx}
-                y={y + h / 2 + 5}
+                y={y + h / 2 + 6}
                 textAnchor="middle"
-                className={`font-mono text-[13px] font-semibold ${LIGHT_TEXT.includes(s.stage) ? "fill-white" : "fill-midnight"}`}
+                className={`font-mono text-[15px] font-semibold ${LIGHT_TEXT.includes(s.stage) ? "fill-white" : "fill-midnight"}`}
               >
                 {formatShort(s.value_cents)}
               </text>
@@ -54,6 +51,7 @@ export function Funnel({ steps }: { steps: Step[] }) {
           )
         })}
       </svg>
+      <p className="mt-2 text-xs text-muted">Value of deals at each stage or later. Percentages show how much goes on to the next stage.</p>
     </div>
   )
 }

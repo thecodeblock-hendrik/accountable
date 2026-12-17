@@ -14,9 +14,13 @@ test("Ctrl K focuses the search, which finds records by name and opens one", asy
   await page.keyboard.type("sunbird")
   await expect(page.getByRole("group", { name: "Organizations" })).toBeVisible()
   await expect(page.getByRole("group", { name: "Contacts" })).toHaveCount(0)
-  await expect(page.getByRole("group", { name: "Deals" })).toBeVisible()
+  await expect(page.getByRole("group", { name: "Deals" })).toHaveCount(0)
   await page.keyboard.press("Enter")
   await expect(page.getByRole("heading", { name: "Sunbird Solar" })).toBeVisible()
+
+  await page.getByLabel("Search").fill("reporting platform")
+  await expect(page.getByRole("group", { name: "Deals" })).toBeVisible()
+  await expect(page.getByRole("group", { name: "Organizations" })).toHaveCount(0)
 
   await page.getByLabel("Search").fill("zzzz nothing")
   await expect(page.getByText(/Nothing matches/)).toBeVisible()

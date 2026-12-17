@@ -1,10 +1,18 @@
 import type { ReactNode } from "react"
 
-/** A page with its title. The five section pages are empty until their step. */
-export function Page({ title, children }: { title: string; children?: ReactNode }) {
+type Props = { title: string; subtitle?: ReactNode; aside?: ReactNode; children?: ReactNode }
+
+/** A page with its title, an optional line under it and an optional label at the right. */
+export function Page({ title, subtitle, aside, children }: Props) {
   return (
     <section>
-      <h1 className="mb-3.5">{title}</h1>
+      <header className="mb-3.5 flex items-start justify-between gap-4">
+        <div>
+          <h1>{title}</h1>
+          {subtitle && <p className="mt-0.5 text-muted">{subtitle}</p>}
+        </div>
+        {aside}
+      </header>
       {children}
     </section>
   )

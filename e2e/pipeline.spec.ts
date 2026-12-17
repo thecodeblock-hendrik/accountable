@@ -13,6 +13,7 @@ test("a card dragged to another column changes stage and probability, and totals
 
   const card = column(page, "New").locator("article").first()
   const name = (await card.locator("a").innerText()).trim()
+  const href = await card.locator("a").getAttribute("href")
   await drag(page, card, column(page, "Qualified").locator("article").first(), "top")
 
   await expect(names(page, "Qualified").first()).toHaveText(name)
@@ -20,10 +21,10 @@ test("a card dragged to another column changes stage and probability, and totals
   await page.reload()
   await expect(names(page, "Qualified").first()).toHaveText(name)
 
-  await page.goto("/deals")
-  const row = page.getByRole("row", { name: new RegExp(name) })
-  await expect(row).toContainText("Qualified")
-  await expect(row).toContainText("25%")
+  await page.goto(href!)
+  await expect(page.getByRole("heading", { name })).toBeVisible()
+  await expect(page.getByText("Qualified").first()).toBeVisible()
+  await expect(page.getByText("25%").first()).toBeVisible()
 })
 
 test("a card can be dropped higher or lower in its own column and stays there", async ({ page }) => {

@@ -14,9 +14,10 @@ test("a late open deal reads days late", () => {
   expect(closeLabel("2026-12-16", "negotiation", TODAY).text).toBe("1 day late")
 })
 
-test("beyond 30 days, and for Won and Lost, it is the plain date", () => {
+test("beyond 30 days, and for Won and Lost, it is the plain date, with the year only when it is not this year", () => {
   expect(closeLabel("2027-01-17", "new", TODAY).text).toBe("17 Jan 2027")
-  expect(closeLabel("2026-11-01", "won", TODAY)).toEqual({ text: "1 Nov 2026", late: false })
+  expect(closeLabel("2026-11-01", "won", TODAY)).toEqual({ text: "1 Nov", late: false })
+  expect(closeLabel("2025-11-01", "won", TODAY).text).toBe("1 Nov 2025")
   expect(closeLabel("2026-11-01", "lost", TODAY).late).toBe(false)
 })
 

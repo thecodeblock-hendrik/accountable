@@ -24,7 +24,6 @@ test("segment widths follow values, and the joins show the share that goes on", 
   expect(widths[1] / widths[0]).toBeCloseTo(0.8 * (430 - 118) / (430 - 118), 1)
   expect(screen.getByText("80%")).toBeInTheDocument()
   expect(screen.getByText("50%")).toBeInTheDocument()
-  expect(screen.getByText("10%", { selector: "b" })).toBeInTheDocument()
 })
 
 test("the change chip is green when up and Raspberry when down", () => {

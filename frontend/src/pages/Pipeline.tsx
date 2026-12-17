@@ -33,7 +33,7 @@ export function Pipeline() {
   ) as Record<Stage, Card[]>
 
   return (
-    <Page title="Pipeline">
+    <Page title="Pipeline" subtitle="Drag a card to change its stage. The totals update as you drop.">
       <Summary totals={data.totals} />
       <div className="mb-3 flex items-center gap-3">
         <div className="flex w-[300px] items-center gap-2.5 rounded-xl bg-white px-3 py-2 text-muted shadow-panel">

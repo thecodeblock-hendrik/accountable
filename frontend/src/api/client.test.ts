@@ -7,7 +7,7 @@ test("an unreachable server gives a plain message", async () => {
 
 test("the server's own message is passed on", async () => {
   vi.stubGlobal("fetch", () => Promise.resolve({ ok: false, status: 409, json: () => Promise.resolve({ detail: "Acme still has 2 contacts. Remove them first." }) }))
-  const error = await api("/organizations/1", { method: "DELETE" }).catch((e) => e)
+  const error = (await api("/organizations/1", { method: "DELETE" }).catch((e) => e)) as ApiError
   expect(error).toBeInstanceOf(ApiError)
   expect(error.message).toBe("Acme still has 2 contacts. Remove them first.")
 })

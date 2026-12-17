@@ -17,7 +17,7 @@ export default defineConfig({
       reuseExistingServer: false,
     },
     {
-      command: `npx cross-env ACCOUNTABLE_API=http://127.0.0.1:${API_PORT} npm run dev -w frontend -- --port ${WEB_PORT} --strictPort`,
+      command: `npx cross-env ACCOUNTABLE_API=http://127.0.0.1:${API_PORT} npm run dev -w frontend -- --port ${WEB_PORT} --strictPort --bypass-lock`,
       url: `http://127.0.0.1:${WEB_PORT}`,
       reuseExistingServer: false,
     },

@@ -39,6 +39,10 @@ LAST = [
     "Jacobs", "Sithole", "Els", "Molefe", "Govender", "Radebe", "Steyn", "Zulu", "Coetzee", "Mthembu",
 ]
 JOB_TITLES = ["Managing Director", "Operations Manager", "Finance Manager", "Head of Sales", "IT Manager", "Procurement Lead"]
+FOLLOW_UPS = [
+    "Send revised quote", "Call about renewal", "Email contract draft", "Book demo with finance",
+    "Check in after proposal", "Confirm site visit", "Send case study",
+]
 PRODUCTS = [
     "Fleet tracking rollout", "Annual licence renewal", "Warehouse system", "Staff training programme",
     "Payments integration", "Site survey and install", "Reporting platform", "Support retainer",
@@ -126,7 +130,7 @@ def seed_deals(conn: Connection, org_ids, contacts, contact_ids, rng) -> list[di
         if n in (33, 40):
             probability = min(95, probability + 15)
         deal = dict(
-            name=f"{ORGS[org_index][0]}: {PRODUCTS[n % len(PRODUCTS)]}",
+            name=PRODUCTS[n % len(PRODUCTS)],
             organization_id=org_ids[org_index], contact_id=contact_ids[c], stage=stage,
             value_cents=p["value_cents"], probability=probability, close_date=p["close"], position=position,
         )
@@ -208,7 +212,7 @@ def user_rows(conn_deals, contact_ids, rng, count: int) -> list[dict]:
         deal = open_deals[(k * 5) % len(open_deals)]
         rows[k * 2].update(deal_id=deal["id"], organization_id=deal["organization_id"], follow_up_date=t + timedelta(days=offset), done=done)
         rows[k * 2].pop("contact_id", None)
-        rows[k * 2]["description"] = "Follow up on " + NOTE_TEXT["call"][k % 5].lower()
+        rows[k * 2]["description"] = FOLLOW_UPS[k % len(FOLLOW_UPS)]
     return rows
 
 

@@ -46,12 +46,11 @@ export function RevenueChart({ months }: { months: Months }) {
           <CartesianGrid vertical={false} stroke={GRID} />
           <XAxis dataKey="month" tickLine={false} axisLine={false} tick={<MonthTick last={last} />} interval={0} />
           <YAxis
-            width={52}
+            width={44}
             tickLine={false}
             axisLine={false}
             tick={AXIS}
             tickFormatter={(v: number) => formatShort(v)}
-            label={{ value: "Rands", angle: -90, position: "insideLeft", style: { ...AXIS, textAnchor: "middle" } }}
           />
           <Tooltip content={<Tip format={(m) => formatRand(m.revenue_won_cents)} />} cursor={{ stroke: BLUE, strokeDasharray: "3 3" }} />
           <ReferenceLine y={average} stroke="rgba(7,59,76,0.45)" strokeDasharray="5 4" label={{ value: `Average ${formatShort(average)}`, position: "insideTopLeft", style: AXIS }} />

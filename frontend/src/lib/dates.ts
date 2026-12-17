@@ -16,7 +16,7 @@ function days(n: number): string {
 
 /**
  * A close date as the pipeline card shows it: "in 5 days" or "16 days late" for an open deal
- * that is late or closes within 30 days, otherwise the plain date.
+ * that is late or closes within 30 days, otherwise the plain date (without the year in the current year).
  */
 export function closeLabel(closeDate: string, stage: string, today: string): { text: string; late: boolean } {
   const open = stage !== "won" && stage !== "lost"
@@ -24,5 +24,6 @@ export function closeLabel(closeDate: string, stage: string, today: string): { t
   if (open && away < 0) return { text: `${days(-away)} late`, late: true }
   if (open && away === 0) return { text: "today", late: false }
   if (open && away <= 30) return { text: `in ${days(away)}`, late: false }
-  return { text: formatDate(closeDate), late: false }
+  const sameYear = closeDate.slice(0, 4) === today.slice(0, 4)
+  return { text: sameYear ? formatDay(closeDate) : formatDate(closeDate), late: false }
 }
