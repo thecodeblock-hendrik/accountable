@@ -100,7 +100,7 @@ frontend/ (React, Vite, TypeScript)  --JSON over HTTP-->  backend/ (FastAPI)  --
 | Server data and caching | TanStack Query |
 | Tables, sorting, filtering | TanStack Table |
 | Forms and validation | React Hook Form with Zod |
-| Drag and drop | dnd-kit (sortable, multiple containers) |
+| Drag and drop | dnd-kit (core) |
 | Charts | Recharts for the line chart, bar chart and trend lines. The funnel is a small SVG component of our own, because no library draws this shape |
 | Styling and base components | Tailwind CSS with shadcn/ui (Radix underneath) |
 | Icons | Lucide |
@@ -153,9 +153,9 @@ All under `/api`, JSON. Errors use FastAPI's standard body, with 409 for a block
 | `GET /dashboard` | Every dashboard figure in one response (D1 to D6) |
 | `GET /deletion-impact/{kind}/{id}` | What a delete would do, for the confirmation dialog (R1 to R4) |
 
-Deals and contacts are returned with `organization_name` (and `contact_name`) so the tables need no joins in the browser. The deal list includes `expected_revenue` and `is_late`. The backend computes both.
+Deals and contacts are returned with `organization_name` (and `contact_name`) so the tables need no joins in the browser. The deal list includes `expected_revenue_cents` and `is_late`. `GET /organizations/{id}/deals` and `GET /deals?contact_id=` serve the record pages. The backend computes both.
 
-The dashboard response holds: today's date, the tile figures (with the change against the previous 12 months for deals won and revenue won), a 24-element list of `{month, deals_won, revenue_won}` for the trend lines and the charts, the funnel as a list of `{stage, count, value}`, the follow-ups in their three groups, the recent activity, and the needs-attention lists. The frontend works out the funnel percentages and the relative dates from these. "Today" always comes from the backend (G6).
+The dashboard response holds: today's date, the tile figures (with the change against the previous 12 months for deals won and revenue won), a 24-element list of `{month, deals_won, revenue_won}` for the trend lines and the charts, the funnel as a list of `{stage, count, value}` where each entry already counts the deals at that stage or later (lost deals excluded), the follow-ups in their three groups, the recent activity, and the needs-attention lists. The frontend works out the funnel percentages and the relative dates from these. "Today" always comes from the backend (G6).
 
 ### Backend layout
 
@@ -182,7 +182,7 @@ Routes: `/` dashboard, `/organizations`, `/organizations/:id`, `/contacts`, `/co
 
 ### Pipeline behavior
 
-- dnd-kit with one sortable list per column. Dropping calls `POST /deals/{id}/move` with the target stage and index.
+- dnd-kit draggable cards. The drop place is worked out from where the cards were when the drag started, so the dashed slot opening up cannot move the answer. Dropping calls `POST /deals/{id}/move` with the target stage and index. Autoscroll is off.
 - The query cache is updated on drop. If the call fails, the cache is restored and an error message shows.
 - Columns scroll on their own and show 50 cards at a time (L7).
 - A card can't be dragged by its link. Click opens the deal, and dragging starts after a 5 pixel move.
