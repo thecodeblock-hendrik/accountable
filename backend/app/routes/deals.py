@@ -90,7 +90,8 @@ def update_deal(deal_id: int, body: DealIn, conn: Connection = db.CONN):
     conn.execute(deal.update().where(deal.c.id == deal_id).values(**values))
     if body.stage != current["stage"]:
         hand_set = body.probability is not None and body.probability != current["probability"]
-        current = get_or_404(conn, deal, deal_id, "Deal")
+        # The stage change records the close date expected before this edit (R9).
+        current = {**get_or_404(conn, deal, deal_id, "Deal"), "close_date": current["close_date"]}
         move_deal(conn, current, body.stage, len(column_ids(conn, body.stage)))
         if hand_set:
             conn.execute(deal.update().where(deal.c.id == deal_id).values(probability=body.probability))
