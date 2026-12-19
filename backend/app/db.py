@@ -4,6 +4,7 @@ import os
 from functools import lru_cache
 from pathlib import Path
 
+from fastapi import Depends
 from sqlalchemy import (
     Boolean,
     CheckConstraint,
@@ -122,3 +123,7 @@ def get_conn():
     """FastAPI dependency: one transaction per request."""
     with get_engine().begin() as conn:
         yield conn
+
+
+# scope="function" commits before the response is sent, not after.
+CONN = Depends(get_conn, scope="function")

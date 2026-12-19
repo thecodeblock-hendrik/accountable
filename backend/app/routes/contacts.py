@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, HTTPException
 from sqlalchemy import func, insert, select
 from sqlalchemy.engine import Connection
 
@@ -47,7 +47,7 @@ def check_move(conn: Connection, current: dict, new_org_id: int) -> None:
 
 
 @router.get("", response_model=list[ContactOut])
-def list_contacts(status: str | None = None, conn: Connection = Depends(db.get_conn)):
+def list_contacts(status: str | None = None, conn: Connection = db.CONN):
     query = with_names().order_by(contact.c.name)
     if status:
         query = query.where(contact.c.status == status)
@@ -55,19 +55,19 @@ def list_contacts(status: str | None = None, conn: Connection = Depends(db.get_c
 
 
 @router.post("", response_model=ContactOut, status_code=201)
-def create_contact(body: ContactIn, conn: Connection = Depends(db.get_conn)):
+def create_contact(body: ContactIn, conn: Connection = db.CONN):
     check_organization(conn, body.organization_id)
     new_id = conn.execute(insert(contact).values(**body.model_dump())).inserted_primary_key[0]
     return load(conn, new_id)
 
 
 @router.get("/{contact_id}", response_model=ContactOut)
-def read_contact(contact_id: int, conn: Connection = Depends(db.get_conn)):
+def read_contact(contact_id: int, conn: Connection = db.CONN):
     return load(conn, contact_id)
 
 
 @router.put("/{contact_id}", response_model=ContactOut)
-def update_contact(contact_id: int, body: ContactIn, conn: Connection = Depends(db.get_conn)):
+def update_contact(contact_id: int, body: ContactIn, conn: Connection = db.CONN):
     current = get_or_404(conn, contact, contact_id, "Contact")
     check_organization(conn, body.organization_id)
     check_move(conn, current, body.organization_id)
@@ -76,7 +76,7 @@ def update_contact(contact_id: int, body: ContactIn, conn: Connection = Depends(
 
 
 @router.delete("/{contact_id}", status_code=204)
-def delete_contact(contact_id: int, conn: Connection = Depends(db.get_conn)):
+def delete_contact(contact_id: int, conn: Connection = db.CONN):
     current = get_or_404(conn, contact, contact_id, "Contact")
     impact = contact_impact(conn, current)
     if not impact.can_delete:

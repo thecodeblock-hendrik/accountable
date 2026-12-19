@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, HTTPException
 from sqlalchemy import func, insert, select
 from sqlalchemy.engine import Connection
 
@@ -7,7 +7,7 @@ from app.clock import today
 from app.impact import deal_impact
 from app.lookup import get_or_404
 from app.rules import STAGE_PROBABILITY, expected_revenue_cents, is_late
-from app.moves import column_ids, move_deal
+from app.moves import column_ids, create_won, move_deal
 from app.schemas import DealIn, DealOut, MoveIn
 
 router = APIRouter(prefix="/deals", tags=["deals"])
@@ -56,7 +56,7 @@ def next_position(conn: Connection, stage: str) -> int:
 
 
 @router.get("", response_model=list[DealOut])
-def list_deals(contact_id: int | None = None, conn: Connection = Depends(db.get_conn)):
+def list_deals(contact_id: int | None = None, conn: Connection = db.CONN):
     query = with_names().order_by(deal.c.close_date, deal.c.id)
     if contact_id is not None:
         query = query.where(deal.c.contact_id == contact_id)
@@ -64,22 +64,25 @@ def list_deals(contact_id: int | None = None, conn: Connection = Depends(db.get_
 
 
 @router.post("", response_model=DealOut, status_code=201)
-def create_deal(body: DealIn, conn: Connection = Depends(db.get_conn)):
+def create_deal(body: DealIn, conn: Connection = db.CONN):
     check_parties(conn, body.organization_id, body.contact_id)
     values = body.model_dump()
     if values["probability"] is None:
         values["probability"] = STAGE_PROBABILITY[body.stage]
     values["position"] = next_position(conn, body.stage)
-    return load(conn, conn.execute(insert(deal).values(**values)).inserted_primary_key[0])
+    new_id = conn.execute(insert(deal).values(**values)).inserted_primary_key[0]
+    if body.stage == "won":
+        create_won(conn, {**values, "id": new_id})
+    return load(conn, new_id)
 
 
 @router.get("/{deal_id}", response_model=DealOut)
-def read_deal(deal_id: int, conn: Connection = Depends(db.get_conn)):
+def read_deal(deal_id: int, conn: Connection = db.CONN):
     return load(conn, deal_id)
 
 
 @router.put("/{deal_id}", response_model=DealOut)
-def update_deal(deal_id: int, body: DealIn, conn: Connection = Depends(db.get_conn)):
+def update_deal(deal_id: int, body: DealIn, conn: Connection = db.CONN):
     current = get_or_404(conn, deal, deal_id, "Deal")
     check_parties(conn, body.organization_id, body.contact_id)
     values = body.model_dump(exclude={"stage", "probability"})
@@ -95,14 +98,14 @@ def update_deal(deal_id: int, body: DealIn, conn: Connection = Depends(db.get_co
 
 
 @router.post("/{deal_id}/move", response_model=DealOut)
-def move(deal_id: int, body: MoveIn, conn: Connection = Depends(db.get_conn)):
+def move(deal_id: int, body: MoveIn, conn: Connection = db.CONN):
     current = get_or_404(conn, deal, deal_id, "Deal")
     move_deal(conn, current, body.stage, body.index)
     return load(conn, deal_id)
 
 
 @router.delete("/{deal_id}", status_code=204)
-def delete_deal(deal_id: int, conn: Connection = Depends(db.get_conn)):
+def delete_deal(deal_id: int, conn: Connection = db.CONN):
     current = get_or_404(conn, deal, deal_id, "Deal")
     conn.execute(db.activity.delete().where(db.activity.c.deal_id == deal_id))
     conn.execute(deal.delete().where(deal.c.id == current["id"]))

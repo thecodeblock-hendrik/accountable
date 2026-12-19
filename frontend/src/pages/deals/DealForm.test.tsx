@@ -34,7 +34,7 @@ function open() {
 
 test("required fields show errors and nothing is sent", async () => {
   open()
-  await userEvent.click(screen.getByRole("button", { name: "Save" }))
+  await userEvent.click(await screen.findByRole("button", { name: "Save" }))
   expect(await screen.findByText("Enter a name")).toBeInTheDocument()
   expect(screen.getByText("Choose an organization", { selector: "span" })).toBeInTheDocument()
   expect(screen.getByText("Choose a close date")).toBeInTheDocument()
@@ -43,7 +43,7 @@ test("required fields show errors and nothing is sent", async () => {
 
 test("the main contact is limited to the chosen organization", async () => {
   open()
-  const contact = screen.getByLabelText(/Main contact/)
+  const contact = await screen.findByLabelText(/Main contact/)
   expect(contact).toBeDisabled()
   await screen.findByRole("option", { name: "Beta" })
   await userEvent.selectOptions(screen.getByLabelText(/Organization/), "2")
@@ -53,7 +53,7 @@ test("the main contact is limited to the chosen organization", async () => {
 
 test("choosing a stage sets its usual probability", async () => {
   open()
-  await userEvent.selectOptions(screen.getByLabelText(/^Stage/), "negotiation")
+  await userEvent.selectOptions(await screen.findByLabelText(/^Stage/), "negotiation")
   expect(screen.getByLabelText(/Probability/)).toHaveValue(75)
 })
 
@@ -80,4 +80,19 @@ test("the value takes Rand to the cent only", () => {
   expect(dealSchema.safeParse({ ...base, value: "-5" }).success).toBe(false)
   expect(dealSchema.safeParse({ ...base, value: "0" }).data?.value).toBe(0)
   expect(dealSchema.safeParse({ ...base, probability: 101, value: "1" }).success).toBe(false)
+})
+
+test("editing shows the deal's organization and main contact once the lists load", async () => {
+  const deal = {
+    id: 1, name: "Fleet", organization_id: 2, contact_id: 20, stage: "new" as const, value_cents: 100, probability: 10,
+    close_date: "2027-02-01", organization_name: "Beta", contact_name: "Bob Beta", expected_revenue_cents: 10, is_late: false, position: 0,
+  }
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <DealForm deal={deal} open onClose={() => {}} />
+    </QueryClientProvider>,
+  )
+  await screen.findByRole("option", { name: "Bob Beta" })
+  expect(screen.getByLabelText(/Organization/)).toHaveValue("2")
+  expect(screen.getByLabelText(/Main contact/)).toHaveValue("20")
 })

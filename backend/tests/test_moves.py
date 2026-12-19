@@ -1,3 +1,5 @@
+import pytest
+
 from tests.helpers import contact, org
 
 DEAL = {"value_cents": 100_00, "close_date": "2027-02-01"}
@@ -139,3 +141,17 @@ def test_unknown_deal_and_bad_index(client):
     b = board(client, "A")
     assert client.post("/api/deals/999/move", json={"stage": "new", "index": 0}).status_code == 404
     assert b.move("A", "new", -1).status_code == 422
+
+
+@pytest.mark.parametrize("entered, saved", [("2027-03-01", "2026-12-17"), ("2026-11-05", "2026-11-05")])
+def test_a_deal_created_as_won_follows_the_won_rules(client, entered, saved):
+    acme = org(client)
+    ann = contact(client, acme)
+    body = {"name": "Direct", "organization_id": acme, "contact_id": ann, "stage": "won", "value_cents": 100, "close_date": entered}
+
+    created = client.post("/api/deals", json=body).json()
+
+    assert created["close_date"] == saved
+    assert client.get(f"/api/contacts/{ann}").json()["status"] == "customer"
+    assert [a["description"] for a in client.get(f"/api/deals/{created['id']}/timeline").json()] == ["Added as Won"]
+    assert client.get("/api/dashboard").json()["tiles"]["deals_won"] == 1

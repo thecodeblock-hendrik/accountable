@@ -39,7 +39,7 @@ export function BoardColumn({ column, cards, today, activeId, slotAt, slotHeight
         <span>Value<b className="block text-[13px] text-midnight"><Money cents={column.value_cents} short /></b></span>
         <span className="text-right">Expected<b className="block text-[13px] text-midnight"><Money cents={column.expected_revenue_cents} short /></b></span>
       </div>
-      <div className="max-h-[calc(100vh-380px)] min-h-16 overflow-y-auto">
+      <div data-cards className="max-h-[calc(100vh-380px)] min-h-16 overflow-y-auto">
         {rows(visible, activeId, slotAt).map((row) =>
           row === "slot" ? <DropSlot key="slot" height={slotHeight} /> : <DraggableCard key={row.id} card={row} today={today} />,
         )}

@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter
 from sqlalchemy import select
 from sqlalchemy.engine import Connection
 
@@ -13,7 +13,7 @@ def hits(conn: Connection, query) -> list[dict]:
 
 
 @router.get("/search")
-def search(q: str = "", conn: Connection = Depends(db.get_conn)) -> dict:
+def search(q: str = "", conn: Connection = db.CONN) -> dict:
     """Up to 5 organizations, contacts and deals whose name contains the text, ignoring case (G8)."""
     text = q.strip()
     if not text:

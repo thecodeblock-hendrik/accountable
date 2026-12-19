@@ -32,7 +32,7 @@ Numbers are for reference in tests and in the build plan. "Must" means required 
 
 ### Records and rules
 
-- R1. An organization with any contacts or deals can't be deleted. The message lists how many of each.
+- R1. An organization with any contacts or deals can't be deleted. The message lists how many of each. It also can't be deleted while activities recorded against it remain from contacts or deals that have since moved (R11), and the message gives the count.
 - R2. A contact with any deals can't be deleted.
 - R3. Deleting a contact deletes its activities. The dialog gives the count.
 - R4. Deleting a deal deletes its activities. The dialog gives the count.
@@ -40,7 +40,7 @@ Numbers are for reference in tests and in the build plan. "Must" means required 
 - R6. A contact with deals can't change organization, and the message names the deals. Changing a deal's organization requires picking a main contact from the new organization at the same time.
 - R7. A new deal gets the probability of its stage. When a deal's stage changes, its probability becomes the new stage's probability. A probability set by hand is kept until the stage changes. Defaults: New 10, Qualified 25, Proposal 50, Negotiation 75, Won 100, Lost 0.
 - R8. Expected revenue of a deal is value times probability, rounded to the cent. Open means any stage except Won and Lost. A deal is late when it's open and its close date is before today.
-- R9. When a deal moves to Won: the close date becomes today, and the stage-change entry records the old expected date, and its main contact becomes a customer if not one already. The contact gets a timeline entry. Moving the deal out of Won leaves the contact and the close date as they are.
+- R9. When a deal moves to Won: the close date becomes today, and the stage-change entry records the old expected date, and its main contact becomes a customer if not one already. The contact gets a timeline entry. A deal created straight into Won also makes its contact a customer and gets a timeline entry; a past close date is kept, and a later one becomes today. Moving the deal out of Won leaves the contact and the close date as they are.
 - R10. Every stage change adds an entry to the deal's timeline, such as "Moved from Proposal to Negotiation". It also shows in recent activity.
 - R11. An activity has a type (note, call or email), a description, the date it happened, and optionally a follow-up date and a done flag. It belongs to one contact or one deal. It stores the organization the contact or deal belonged to when it was logged. That value doesn't change when the contact or deal later moves. The same rule applies to contacts and deals.
 - R12. Activities can be edited and deleted. The automatic entries (stage change, customer promotion) can't.

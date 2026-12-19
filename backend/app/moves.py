@@ -34,6 +34,13 @@ def promote_contact(conn: Connection, contact_id: int) -> None:
         log_entry(conn, "status_change", "Became a customer", person["organization_id"], contact_id=contact_id)
 
 
+def create_won(conn: Connection, current: dict) -> None:
+    """R9 for a deal created straight into Won. A past close date is kept, a later one becomes today."""
+    conn.execute(deal.update().where(deal.c.id == current["id"]).values(close_date=min(current["close_date"], clock.today())))
+    log_entry(conn, "stage_change", "Added as Won", current["organization_id"], deal_id=current["id"])
+    promote_contact(conn, current["contact_id"])
+
+
 def change_stage(conn: Connection, current: dict, stage: str) -> None:
     """R7, R9, R10: the probability, the Won rules and the timeline entry for a stage change."""
     note = f"Moved from {STAGE_LABEL[current['stage']]} to {STAGE_LABEL[stage]}"

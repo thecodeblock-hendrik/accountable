@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter
 from sqlalchemy import func, select
 from sqlalchemy.engine import Connection
 
@@ -32,7 +32,7 @@ def column(stage: str, cards: list[dict]) -> dict:
 
 
 @router.get("/pipeline", response_model=Pipeline)
-def read_pipeline(conn: Connection = Depends(db.get_conn)):
+def read_pipeline(conn: Connection = db.CONN):
     query = with_names().add_columns(earliest_follow_up().label("follow_up_date")).order_by(db.deal.c.position, db.deal.c.id)
     deals = [present(r) for r in conn.execute(query).mappings()]
     columns = [column(s, [d for d in deals if d["stage"] == s]) for s in STAGES]
