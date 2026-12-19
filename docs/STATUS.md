@@ -21,6 +21,7 @@ A new database is filled with the sample data when the backend starts.
 - Phase 5, the dashboard: tiles with change chips and sparklines, revenue line and won-deals bars (24 months, last 12 shown), cumulative funnel, follow-ups in three groups with mark done, recent activity, needs attention.
 - Phase 6, the chrome: global search (Ctrl K or Cmd K, grouped, Enter opens the first), the New menu on every page, sidebar counts with the overdue badge.
 - Phase 7, polish: loading skeletons, plain-English errors (including an unreachable server), empty tables with an add button, a look pass against Mockup A, and a scale test with 1,000 records per table.
+- Docs: `docs/spec.md` describes the product as it stands, and the MVP's intent and plan are in `docs/changes/mvp/`.
 
 ## Known limits
 
@@ -53,7 +54,7 @@ From the review of `d698493..main` against `docs/REVIEW.md`.
 ### Spec and plan
 
 - [ ] The by-hand browser check (Safari, Firefox, Edge, Chrome) is still to do.
-- [ ] The spec names shadcn/ui, but the base components are hand-written on Radix.
+- [x] The spec names shadcn/ui, but the base components are hand-written on Radix. The spec now says so.
 - [ ] The plan lists tests for `KpiTile`, and there are none.
 
 ### Nits
