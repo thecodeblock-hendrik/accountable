@@ -155,3 +155,15 @@ def test_a_deal_created_as_won_follows_the_won_rules(client, entered, saved):
     assert client.get(f"/api/contacts/{ann}").json()["status"] == "customer"
     assert [a["description"] for a in client.get(f"/api/deals/{created['id']}/timeline").json()] == ["Added as Won"]
     assert client.get("/api/dashboard").json()["tiles"]["deals_won"] == 1
+
+
+def test_winning_and_changing_the_close_date_in_one_edit_records_the_old_expected_date(client):
+    acme = org(client)
+    ann = contact(client, acme)
+    body = {"name": "Edited", "organization_id": acme, "contact_id": ann, "value_cents": 100, "close_date": "2027-01-15"}
+    deal_id = client.post("/api/deals", json=body).json()["id"]
+
+    client.put(f"/api/deals/{deal_id}", json={**body, "stage": "won", "close_date": "2027-02-20"})
+
+    note = client.get(f"/api/deals/{deal_id}/timeline").json()[0]["description"]
+    assert note == "Moved from New to Won (expected close was 2027-01-15)"

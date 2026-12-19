@@ -43,9 +43,9 @@ From the review of `d698493..main` against `docs/REVIEW.md`.
 - [x] 4. A deal created directly in Won skips the Won rules.
 - [x] 5. A response can be sent before the change is committed.
 - [x] 6. Scrolling during a drag can drop the card in the wrong place.
-- [ ] 7. Changing the stage to Won and the close date in one edit records the new date as the expected close.
+- [x] 7. Changing the stage to Won and the close date in one edit records the new date as the expected close.
 
-1 to 6 are fixed on the `fix-review-findings` branch, each with a test. Two choices made while fixing:
+1 to 6 are fixed on the `fix-review-findings` branch and 7 on `fix-expected-close`, each with a test. Two choices made while fixing:
 
 - 1: the delete is blocked. An organization holding only automatic entries from moved deals can't be deleted while those deals exist.
 - 4: a past close date is kept and a later one becomes today. Editing a deal that is already Won can still set a future date, which leaves it out of the dashboard's monthly figures.
