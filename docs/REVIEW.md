@@ -15,31 +15,3 @@ An Important finding must be fixed before the change merges. A finding is Import
 ## Nits
 
 A nit is a small point, such as style or naming, that doesn't block the merge. Report at most five per review.
-```
-
-### Review the branch
-
-Start a fresh session (`/clear` in Claude Code), then:
-
-```
-Review this branch against main with docs/REVIEW.md. Report only, skip style.
-```
-
-Ask your agent to fix the Important findings, then use your judgment to spot check the fixes.
-
-```
-git add .
-git commit -m "Deploy: review fixes"
-```
-
-### Merge it
-
-Run `npm test` and check it passes after the fixes. Then merge the branch into your `main` and delete it:
-
-```
-git checkout main
-git merge mvp
-git branch -d mvp
-```
-
-`git log --oneline` now shows your commits from Plan to Deploy, newest at the top.
