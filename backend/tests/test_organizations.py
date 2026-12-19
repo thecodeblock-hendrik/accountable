@@ -1,6 +1,7 @@
 from sqlalchemy import insert
 
 from app import db
+from tests.helpers import contact, org
 
 
 def create(client, name="Acme Ltd", **extra):
@@ -70,3 +71,15 @@ def test_counts_in_the_list(client, conn):
     add_contact(conn, org_id)
     conn.commit()
     assert client.get("/api/organizations").json()[0]["contact_count"] == 1
+
+
+def test_delete_is_blocked_while_activities_from_moved_contacts_remain(client):
+    old, new = org(client, "Old Co"), org(client, "New Co")
+    person = contact(client, old, "Mover")
+    client.post("/api/activities", json={"kind": "note", "contact_id": person, "description": "hello"})
+    client.put(f"/api/contacts/{person}", json={"name": "Mover", "organization_id": new})
+
+    impact = client.get(f"/api/deletion-impact/organization/{old}").json()
+    assert impact["can_delete"] is False
+    assert "1 activity" in impact["message"]
+    assert client.delete(f"/api/organizations/{old}").status_code == 409

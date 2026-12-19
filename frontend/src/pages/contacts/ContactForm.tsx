@@ -4,7 +4,7 @@ import { z } from "zod"
 
 import { contacts } from "@/api/contacts"
 import { organizations } from "@/api/organizations"
-import type { Contact } from "@/api/types"
+import type { Contact, Organization } from "@/api/types"
 import { RecordForm } from "@/components/RecordForm"
 import { Field, Input, Select } from "@/components/ui/Field"
 import { STATUSES, STATUS_LABEL } from "@/theme/stages"
@@ -22,10 +22,16 @@ type Output = z.output<typeof schema>
 
 type Props = { contact: Contact | null; organizationId?: number; open: boolean; onClose: () => void }
 
-export function ContactForm({ contact, organizationId, open, onClose }: Props) {
+/** Waits for the organizations, so the dropdown has its options when the form sets its value. */
+export function ContactForm(props: Props) {
+  const { data: orgs } = organizations.useList()
+  if (!orgs) return null
+  return <ContactFormBody {...props} orgs={orgs} />
+}
+
+function ContactFormBody({ contact, organizationId, open, onClose, orgs }: Props & { orgs: Organization[] }) {
   const create = contacts.useCreate()
   const update = contacts.useUpdate()
-  const { data: orgs } = organizations.useList()
   const { register, handleSubmit, formState: { errors } } = useForm<Input_, unknown, Output>({
     resolver: zodResolver(schema),
     defaultValues: {
@@ -54,7 +60,7 @@ export function ContactForm({ contact, organizationId, open, onClose }: Props) {
       <Field label="Organization" required error={errors.organization_id?.message}>
         <Select {...register("organization_id")}>
           <option value="">Choose an organization</option>
-          {orgs?.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
+          {orgs.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
         </Select>
       </Field>
       <Field label="Status">

@@ -12,7 +12,7 @@ import { useEffect, useRef, useState } from "react"
 
 import { useMoveDeal } from "@/api/pipeline"
 import type { Card, Pipeline, Stage } from "@/api/types"
-import { type ColumnSnapshot, dropTarget } from "@/lib/dropTarget"
+import { type ColumnSnapshot, dropTarget, shifted } from "@/lib/dropTarget"
 import { fullIndex } from "@/lib/pipelineMove"
 
 import { BoardColumn } from "./BoardColumn"
@@ -28,15 +28,32 @@ type Props = {
   onError: (message: string | null) => void
 }
 
+type Tracked = ColumnSnapshot & { list: HTMLElement; origin: { x: number; y: number } }
+
+/** Where the top of a column's card list is on screen, however far the page or the list has scrolled. */
+function originOf(list: HTMLElement) {
+  const box = list.getBoundingClientRect()
+  return { x: box.left, y: box.top - list.scrollTop }
+}
+
+/** The columns as they were when the drag started, moved by any scrolling since. */
+function scrolled(columns: Tracked[]): ColumnSnapshot[] {
+  return columns.map((c) => {
+    const now = originOf(c.list)
+    return shifted(c, now.x - c.origin.x, now.y - c.origin.y)
+  })
+}
+
 /** Where every column and card is on screen right now. Taken once when a drag starts. */
-function snapshot(): ColumnSnapshot[] {
+function snapshot(): Tracked[] {
   return [...document.querySelectorAll<HTMLElement>("[data-stage]")].map((column) => {
     const box = column.getBoundingClientRect()
     const cards = [...column.querySelectorAll<HTMLElement>("[data-card-id]")].map((el) => {
       const r = el.getBoundingClientRect()
       return { id: Number(el.dataset.cardId), mid: r.top + r.height / 2 }
     })
-    return { stage: column.dataset.stage as Stage, left: box.left, right: box.right, cards }
+    const list = column.querySelector<HTMLElement>("[data-cards]")!
+    return { stage: column.dataset.stage as Stage, left: box.left, right: box.right, cards, list, origin: originOf(list) }
   })
 }
 
@@ -45,7 +62,7 @@ export function Board({ board, visible, onAdd, onError }: Props) {
   const [activeId, setActiveId] = useState<number | null>(null)
   const [target, setTarget] = useState<Target | null>(null)
   const [slotHeight, setSlotHeight] = useState(120)
-  const columns = useRef<ColumnSnapshot[]>([])
+  const columns = useRef<Tracked[]>([])
   const pointer = useRef({ x: 0, y: 0 })
 
   useEffect(() => {
@@ -67,14 +84,14 @@ export function Board({ board, visible, onAdd, onError }: Props) {
 
   function update(event: DragMoveEvent) {
     const { x, y } = pointOf(event)
-    const next = dropTarget(columns.current, x, y, Number(event.active.id))
+    const next = dropTarget(scrolled(columns.current), x, y, Number(event.active.id))
     setTarget((prev) => (prev && prev.stage === next.stage && prev.index === next.index ? prev : next))
   }
 
   function end(event: DragEndEvent) {
     const id = Number(event.active.id)
     const { x, y } = pointOf(event)
-    const drop = dropTarget(columns.current, x, y, id)
+    const drop = dropTarget(scrolled(columns.current), x, y, id)
     setActiveId(null)
     setTarget(null)
     const column = board.columns.find((c) => c.stage === drop.stage)!

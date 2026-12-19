@@ -82,3 +82,28 @@ test("the search and the chips narrow the cards but not the totals", async ({ pa
   expect(count).toBeGreaterThan(0)
   expect(count).toBeLessThan(10)
 })
+
+test("a card lands where it is dropped after the page scrolls during the drag", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 700 })
+  await page.goto("/pipeline")
+  await page.locator("article").first().waitFor()
+  const rows = column(page, "Qualified").locator("[data-card-id]")
+  const first = (await rows.first().boundingBox())!
+  const card = column(page, "New").locator("[data-card-id]").first()
+  const id = (await card.getAttribute("data-card-id"))!
+  const from = (await card.boundingBox())!
+  const to = (await column(page, "Qualified").boundingBox())!
+  const x = to.x + to.width / 2
+
+  await page.mouse.move(from.x + 40, from.y + 20)
+  await page.mouse.down()
+  await page.mouse.move(x, from.y + 40, { steps: 15 })
+  await page.mouse.wheel(0, 300)
+  await page.waitForFunction(() => window.scrollY > 0)
+  const scrolled = await page.evaluate(() => window.scrollY)
+  // Just below the first card's middle where it is now, but above where that middle was.
+  await page.mouse.move(x, first.y + first.height / 2 - scrolled / 2, { steps: 10 })
+  await page.mouse.up()
+
+  await expect(rows.nth(1)).toHaveAttribute("data-card-id", id)
+})

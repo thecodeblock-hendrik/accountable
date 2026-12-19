@@ -24,6 +24,11 @@ def organization_impact(conn: Connection, org: dict) -> DeletionImpact:
     if parts:
         message = f"{org['name']} still has {' and '.join(parts)}. Remove them first."
         return DeletionImpact(can_delete=False, message=message)
+    activities = count_where(conn, db.activity, db.activity.c.organization_id == org["id"])
+    if activities:
+        message = (f"{org['name']} still has {plural(activities, 'activity')} from contacts or deals "
+                   "that have since moved, so it can't be deleted.")
+        return DeletionImpact(can_delete=False, message=message)
     return DeletionImpact(can_delete=True, message=f"{org['name']} will be deleted.")
 
 

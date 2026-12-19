@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter
 from sqlalchemy.engine import Connection
 
 from app import db
@@ -10,7 +10,7 @@ router = APIRouter(tags=["counts"])
 
 
 @router.get("/counts")
-def counts(conn: Connection = Depends(db.get_conn)) -> dict:
+def counts(conn: Connection = db.CONN) -> dict:
     """Records per section, open deals and overdue follow-ups, for the sidebar (G10)."""
     act = db.activity
     return {

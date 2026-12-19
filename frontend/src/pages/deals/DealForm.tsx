@@ -4,7 +4,7 @@ import { useForm } from "react-hook-form"
 import { contacts } from "@/api/contacts"
 import { deals } from "@/api/deals"
 import { organizations } from "@/api/organizations"
-import type { Deal } from "@/api/types"
+import type { Contact, Deal, Organization } from "@/api/types"
 import { RecordForm } from "@/components/RecordForm"
 import { Field, Input, Select } from "@/components/ui/Field"
 import { centsToInput } from "@/lib/money"
@@ -21,11 +21,17 @@ type Props = {
   onClose: () => void
 }
 
-export function DealForm({ deal, stage = "new", organizationId, contactId, open, onClose }: Props) {
-  const create = deals.useCreate()
-  const update = deals.useUpdate()
+/** Waits for the lists, so each dropdown has its options when the form sets its value. */
+export function DealForm(props: Props) {
   const { data: orgs } = organizations.useList()
   const { data: people } = contacts.useList()
+  if (!orgs || !people) return null
+  return <DealFormBody {...props} orgs={orgs} people={people} />
+}
+
+function DealFormBody({ deal, stage = "new", organizationId, contactId, open, onClose, orgs, people }: Props & { orgs: Organization[]; people: Contact[] }) {
+  const create = deals.useCreate()
+  const update = deals.useUpdate()
   const { register, handleSubmit, watch, setValue, formState: { errors } } = useForm<DealFormInput, unknown, DealFormOutput>({
     resolver: zodResolver(dealSchema),
     defaultValues: deal
@@ -63,13 +69,13 @@ export function DealForm({ deal, stage = "new", organizationId, contactId, open,
       <Field label="Organization" required error={errors.organization_id?.message}>
         <Select {...register("organization_id", { onChange: () => setValue("contact_id", "" as unknown as number) })}>
           <option value="">Choose an organization</option>
-          {orgs?.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
+          {orgs.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
         </Select>
       </Field>
       <Field label="Main contact" required error={errors.contact_id?.message}>
         <Select {...register("contact_id")} disabled={!orgId}>
           <option value="">{orgId ? "Choose a main contact" : "Choose an organization first"}</option>
-          {people?.filter((c) => c.organization_id === orgId).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+          {people.filter((c) => c.organization_id === orgId).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
         </Select>
       </Field>
       <Field label="Stage" required>

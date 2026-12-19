@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter
 from sqlalchemy.engine import Connection
 
 from app import db
@@ -9,5 +9,5 @@ router = APIRouter(tags=["dashboard"])
 
 
 @router.get("/dashboard")
-def read_dashboard(conn: Connection = Depends(db.get_conn)) -> dict:
+def read_dashboard(conn: Connection = db.CONN) -> dict:
     return dashboard(conn, today())

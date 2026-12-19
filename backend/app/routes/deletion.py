@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, HTTPException
 from sqlalchemy.engine import Connection
 
 from app import db
@@ -10,7 +10,7 @@ router = APIRouter(tags=["deletion"])
 
 
 @router.get("/deletion-impact/{kind}/{record_id}", response_model=DeletionImpact)
-def deletion_impact(kind: str, record_id: int, conn: Connection = Depends(db.get_conn)):
+def deletion_impact(kind: str, record_id: int, conn: Connection = db.CONN):
     if kind == "organization":
         return organization_impact(conn, get_or_404(conn, db.organization, record_id, "Organization"))
     if kind == "contact":
