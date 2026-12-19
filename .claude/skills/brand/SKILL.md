@@ -1,3 +1,8 @@
+---
+name: brand
+description: Use for accountable's brand name, logo, color palette, and brand voice. Use for any UI work.
+---
+
 # Brand
 
 ## Fonts
